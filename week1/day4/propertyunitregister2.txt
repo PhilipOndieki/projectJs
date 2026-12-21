@@ -1,0 +1,66 @@
+Here is a test on map(), filter(), reduce() and find(). It uses your register data, so you can check every answer by hand.
+
+Data
+
+Use your six units after the Stage 2 changes. Reuse your functions isOccupied, getBalance and getTenantName.
+
+unitNumber	rent	paid	tenant
+A1	18000	18000	Wanjiku
+A2	22000	17000	Otieno
+B1	25000	25000	Kamau
+B2	24000	0	null
+B3	20000	5000	Achieng
+C1	26000	0	Mwangi
+Rules
+Use no for or while loops in Parts 1 to 4.
+Use arrow functions in the callbacks.
+Do not change the original units array. Check it at the end.
+Use const.
+Run the file with "use strict"; on line 1.
+Part 1: filter()
+
+Write each result in a variable. Print it.
+
+occupiedUnits: the occupied units only.
+unitsWithArrears: the occupied units with a balance above 0.
+Part 2: map()
+unitNumbers: an array of all unit numbers.
+tenantNames: an array of all tenant names. A vacant unit shows Vacant.
+balances: an array with the balance of each occupied unit. Chain filter and map.
+Part 3: reduce()
+expectedRent: the total rent of the occupied units.
+totalPaid: the total paid by the occupied units.
+totalArrears: the total of the balances of the occupied units.
+highestArrearsUnit: the unit object with the highest balance. reduce must return the whole unit, not a number.
+Part 4: find()
+The unit with the number B2.
+The first unit with arrears above 10000.
+The unit with the number Z9. Print the result.
+Part 5: one chain
+
+Write one chained expression. It returns an array of the unit numbers of the occupied units that have arrears. Use filter and map only.
+
+Part 6: predict the output
+
+Answer before you run it. Say why.
+
+js
+const nums = [1, 2, 3, 4];
+const a = nums.map(n => n * 2);
+const b = nums.filter(n => n > 2);
+const c = nums.reduce((sum, n) => sum + n, 0);
+const d = nums.find(n => n > 5);
+console.log(a, b, c, d);
+console.log(nums);
+js
+const e = nums.map(n => { n * 2 });
+console.log(e);
+js
+console.log([].reduce((sum, n) => sum + n));
+Checks
+
+I give no expected values. Work them out by hand from the table first. Then compare.
+
+Check 1: the sum of your balances array must equal totalArrears. Make it print true or false.
+Check 2: unitsWithArrears.length must equal the length of the Part 5 result.
+Check 3: print units.length. It must still be 6.

@@ -1,0 +1,155 @@
+Here is the full problem with all the changes. The questions you must answer are collected at the end.
+
+## What changed
+- Part 3: the table now says which calls return whole order objects.
+- Part 4: the calls are in code blocks, so the backticks show.
+- Part 5: Check 2 uses `.length` only. Check 3 saves the length before any call. Check 4 makes both functions first.
+- Part 2: the item name inside `sumBy` should be generic.
+
+## Data
+Put `"use strict";` on line 1. Then paste this array:
+
+```javascript
+const orders = [
+    { id: "ORD-101", customer: "Wanjiru", items: 3, total: 4500, status: "delivered" },
+    { id: "ORD-102", customer: "Brian", items: 1, total: 1200, status: "pending" },
+    { id: "ORD-103", customer: "Amina", items: 5, total: 9800, status: "pending" },
+    { id: "ORD-104", customer: "Peter", items: 2, total: 2600, status: "cancelled" },
+    { id: "ORD-105", customer: "Wanjiru", items: 4, total: 7300, status: "delivered" },
+    { id: "ORD-106", customer: "Faith", items: 1, total: 800, status: "pending" },
+];
+```
+
+## Rules
+- Use arrow functions.
+- A higher-order function uses only its parameters. It must not read `orders` directly.
+- Give a callback to another function **without** `()`. Call it only inside the function that receives it.
+- Use no `for` or `while` loops. Use array methods.
+- Do not change the original array.
+- A callback parameter must not share a name with an outer parameter.
+- Use `const` and `===`.
+- Test every function with an **empty list** too.
+
+## Part 1: write your own higher-order function
+Write `processOrders(list, callback)`. It calls `callback(order)` once for each order. Use `forEach` inside.
+
+1. Write a callback `printOrder(order)`. It prints one line for each order.
+2. Call `processOrders(orders, printOrder)`.
+3. Call `processOrders` again with an **inline arrow function**. It prints only the **id** of each order with a total of 5000 or more.
+
+**Expected output of step 2:**
+```
+ORD-101: Wanjiru, KSh 4500
+ORD-102: Brian, KSh 1200
+ORD-103: Amina, KSh 9800
+ORD-104: Peter, KSh 2600
+ORD-105: Wanjiru, KSh 7300
+ORD-106: Faith, KSh 800
+```
+
+**Expected output of step 3:**
+```
+ORD-103
+ORD-105
+```
+
+## Part 2: a callback that returns a value
+Write `sumBy(list, getValue)`. It uses `reduce`. `getValue(item)` picks the number to add from one item. Use the name `item`, because `sumBy` works with any list.
+
+| Call | Expected |
+|---|---|
+| `sumBy(orders, order => order.total)` | 26200 |
+| `sumBy(orders, order => order.items)` | 16 |
+| `sumBy([], order => order.total)` | 0 |
+
+## Part 3: functions that return functions
+1. Write `createStatusFilter(status)`. It returns a function. That function takes an order and returns `true` if the order has that status.
+2. Write `createMinTotalFilter(min)`. It returns a function. That function takes an order and returns `true` if the total is at least `min`.
+
+Use them with `filter`. Each call returns an **array of whole order objects**. To check the result, print the whole array, or add `.map(order => order.id)` only to print the ids. The `map` is for printing. It is not part of the task.
+
+| Call | Result |
+|---|---|
+| `orders.filter(createStatusFilter("pending"))` | 3 order objects: `ORD-102`, `ORD-103`, `ORD-106` |
+| `orders.filter(createMinTotalFilter(5000))` | 2 order objects: `ORD-103`, `ORD-105` |
+| pending **and** total 5000 or more (two `filter` calls) | 1 order object: `ORD-103` |
+
+## Part 4: a function with two callbacks
+Write `report(list, filterFn, formatFn)`. It keeps the orders that pass `filterFn`. Then it turns each one into text with `formatFn`. It **returns** the array of texts.
+
+**Call 1:**
+```javascript
+report(orders, createStatusFilter("delivered"), order => `${order.id} (${order.customer})`)
+```
+**Expected:**
+```
+[ 'ORD-101 (Wanjiru)', 'ORD-105 (Wanjiru)' ]
+```
+
+**Call 2:**
+```javascript
+report(orders, createMinTotalFilter(100000), order => order.id)
+```
+**Expected:**
+```
+[]
+```
+
+## Part 5: checks
+I give no expected values. Work them out by hand from the data first. Then compare. Write each check with a label. Print `true` or `false`.
+
+- **Check 1:** the total of the delivered orders, plus the pending orders, plus the cancelled orders, equals the total of all orders. Use `sumBy` and `createStatusFilter` for each group.
+- **Check 2:** the number of orders in the three groups adds up to `orders.length`. Count each group with `.length` of the filtered array. Do not add a `map`.
+- **Check 3:** `orders.length` is unchanged after all your calls. Save `const originalLength = orders.length;` **right after the array**, before any call. Compare at the end.
+- **Check 4:** make `createStatusFilter("pending")` and `createStatusFilter("delivered")` first. Then test **both** on orders you know. Each must keep its own status. This shows that two closures do not affect each other.
+
+## Part 6: predict the output
+Answer before you run it. Give a reason for each.
+
+```javascript
+// A
+const double = n => n * 2;
+console.log([1, 2, 3].map(double));
+console.log([1, 2, 3].map(double()));
+```
+
+```javascript
+// B
+const nums = [1, 2, 3];
+nums.map(n => n * 10);
+console.log(nums);
+```
+
+```javascript
+// C
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+console.log("C");
+```
+
+```javascript
+// D
+const createGreeting = () => name => `Hi ${name}`;
+console.log(createGreeting("Ann"));
+console.log(createGreeting()("Ann"));
+```
+
+## Part 7: write in your own words
+1. What is a higher-order function?
+2. What is the difference between a callback and a closure?
+3. In `createStatusFilter`, which variable does the returned function remember?
+
+## Questions to answer
+These are the questions you answer in writing:
+
+1. **Part 1:** what does `processOrders` return? Why?
+2. **Part 2:** why is one `sumBy` better than writing `sumTotals` and `sumItems`?
+3. **Part 3:** the call `createStatusFilter("pending")` has `()`. Why is that correct? Why is `filter(isPending)` also correct?
+4. **Part 6:** answers A, B, C and D, each with a reason. For C, say why `B` is not in the middle, even with a delay of `0`.
+5. **Part 7:** the three sentences.
+
+## Method
+1. Do Part 6 first, on paper, before you run it.
+2. Build the parts in order. Run each one.
+3. Run with `"use strict";`. After a rename, search for the old name.
+

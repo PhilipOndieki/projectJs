@@ -1,0 +1,228 @@
+# Day 4 Ladder: The Duka Stock Desk
+**Topics:** destructuring, spread, rest, modules.
+
+This problem has small steps. Each stage has a pattern card, so you know the tool before you write the code. I ran a reference solution to check every expected value.
+
+## The pattern cards
+Keep this list open. Read the card first, then write the code.
+
+| Card | Pattern | Example |
+|---|---|---|
+| 1 | Take keys out of an object | `const { name, price } = item;` |
+| 2 | Rename a key | `const { name: itemName } = item;` |
+| 3 | Default for a missing key | `const { discount = 0 } = item;` |
+| 4 | Go inside a nested object | `const { supplier: { name } } = item;` |
+| 5 | Take items out of an array | `const [first, , third] = list;` |
+| 6 | Spread in `[ ]`: new array | `[...list, extra]` |
+| 7 | Spread in `{ }`: new object | `({ ...item, stock: 5 })` |
+| 8 | Spread in `( )`: separate arguments | `Math.max(...numbers)` |
+| 9 | Rest in a function: collect arguments | `(...numbers) => ...` |
+| 10 | Rest in destructuring: collect what is left | `const { phone, ...others } = supplier;` |
+
+Three rules to remember:
+- A new value after a spread **replaces** the old value.
+- Spread copies **one level** only.
+- A default works only for `undefined`.
+
+## Data
+Put this at the top of `duka.js`. Use `"use strict";` on line 1.
+
+```javascript
+"use strict";
+
+const items = [
+    { sku: "S1", name: "Sugar", price: 180, stock: 20, supplier: { name: "Mumias", phone: "0722000001" }, labels: ["food", "bulk"] },
+    { sku: "M1", name: "Maize flour", price: 150, stock: 0, discount: 10, supplier: { name: "Unga", phone: "0722000002" }, labels: ["food"] },
+    { sku: "P1", name: "Soap", price: 95, stock: 40, discount: 20, supplier: { name: "Bidco", phone: "0722000003" }, labels: ["home"] },
+    { sku: "T1", name: "Tea leaves", price: 120, stock: 15, discount: 5, supplier: { name: "Ketepa", phone: "0722000004" }, labels: ["food", "hot"] },
+    { sku: "B1", name: "Broom", price: 250, stock: 8, supplier: { name: "Kenbro", phone: "0722000005" }, labels: ["home"] },
+];
+```
+
+Sugar and Broom have **no** `discount` key.
+
+## Rules
+- Never change `items`. Every function returns a **new** value.
+- Use `const` and `===`.
+- Test the **whole** result of a copy function, not only the key that you changed.
+- End each line with `;`.
+
+---
+
+## Stage 1: Take keys out of objects
+Use cards 1 to 4. Write one line for each task. Print the values.
+
+1. From `items[0]`, take `name` and `price`.
+2. From `items[1]`, take the supplier name. Name the variable `supplierName`.
+3. From `items[0]`, take `discount` with the default `0`.
+
+| Task | Expected print |
+|---|---|
+| 1 | `Sugar 180` |
+| 2 | `Unga` |
+| 3 | `0` |
+
+Note: in task 1, the variable `name` is easy to reuse by mistake. Use a different name when a name is already in use.
+
+## Stage 2: Take items out of arrays
+Use card 5.
+
+1. From `items`, take the **first** and **third** item. Skip the second. Print their `sku` values.
+2. From `items[0].labels`, take the first label into `firstLabel`. Put the other labels in `otherLabels`.
+3. Swap these two variables with no third variable:
+```javascript
+let left = "left";
+let right = "right";
+```
+
+| Task | Expected print |
+|---|---|
+| 1 | `S1 P1` |
+| 2 | `food [ 'bulk' ]` |
+| 3 | `right left` |
+
+For task 1, the variables hold **items**, not skus. Name them `first` and `third`. Print `first.sku`.
+
+## Stage 3: Destructure in the parameter list
+Use cards 1 and 3. Do not name the whole item.
+
+1. Write `describeItem`. It returns `S1 Sugar: KES 180 (discount 0%)`. The default discount is `0`.
+2. Write `finalPrice`. It returns the price after the discount. The formula is `price - (price * discount) / 100`.
+
+| Call | Expected |
+|---|---|
+| `describeItem(items[0])` | `S1 Sugar: KES 180 (discount 0%)` |
+| `describeItem(items[2])` | `P1 Soap: KES 95 (discount 20%)` |
+| `finalPrice(items[0])` | `180` |
+| `finalPrice(items[2])` | `76` |
+| `finalPrice(items[3])` | `114` |
+
+## Stage 4: Spread
+Use cards 6, 7 and 8. Each function returns a new value.
+
+1. `restock(item, quantity)` returns a copy of the item. The stock is the old stock plus the quantity.
+2. `addLabel(item, label)` returns a copy of the item. The label is added at the end of `labels`.
+3. `addItem(list, item)` returns a new array with the item at the end.
+4. Find the highest price. Use `Math.max` and spread. First make the prices with `map`.
+5. Join the labels of `items[0]` and `items[3]` into one array.
+
+For `addItem`, use this item:
+```javascript
+{ sku: "X1", name: "Salt", price: 40, stock: 100, supplier: { name: "Kensalt", phone: "0722000006" }, labels: [] }
+```
+
+| Test | Expected |
+|---|---|
+| `restock(items[1], 12).stock`, then `items[1].stock` | `12 0` |
+| `restock(items[1], 12).sku` | `M1` |
+| `addLabel(items[0], "sale").labels`, then `items[0].labels` | `[ 'food', 'bulk', 'sale' ]` then `[ 'food', 'bulk' ]` |
+| `addLabel(items[0], "sale").sku` | `S1` |
+| New list length, old list length, `newList === items` | `6 5 false` |
+| Task 4 | `250` |
+| Task 5 | `[ 'food', 'bulk', 'food', 'hot' ]` |
+
+Look at the `.sku` tests. They prove that your copy keeps the other keys.
+
+## Stage 5: Rest
+Use cards 9 and 10.
+
+Make two arrays first:
+```javascript
+const stocks = items.map(item => item.stock);
+const prices = items.map(item => item.price);
+```
+
+1. `sumAll(...numbers)` adds any count of numbers.
+2. `average(label, ...numbers)` returns text like `Price: 159.00`. With **no numbers**, it returns `Sales: 0.00` for the label `"Sales"`. This must work for **any** label.
+3. `cheapest(...prices)` returns the lowest price. With no arguments, it returns `null`.
+4. `withoutPhone(item)` returns a copy of the item **without** `supplier.phone`. Use rest in destructuring. Do not use `delete`.
+
+| Call | Expected |
+|---|---|
+| `sumAll(...stocks)` | `83` |
+| `sumAll()` | `0` |
+| `sumAll(7)` | `7` |
+| `average("Price", ...prices)` | `Price: 159.00` |
+| `average("Sales")` | `Sales: 0.00` |
+| `cheapest(...prices)` | `95` |
+| `cheapest()` | `null` |
+| `withoutPhone(items[4]).supplier` | `{ name: 'Kenbro' }` |
+| `withoutPhone(items[4]).sku` | `B1` |
+| `"phone" in items[4].supplier` | `true` |
+
+## Stage 6: Modules
+Make three files. Use the `.mjs` ending and run them.
+
+- `shop.mjs` holds `items`. It uses a **default** export.
+- `tools.mjs` holds `sumAll`, `average` and `cheapest`. It uses **named** exports. It must **not** print anything and must **not** import `items`.
+- `main.mjs` imports from both files. It prints `sumAll(...stocks)`, `average("Price", ...prices)` and `cheapest(...prices)`.
+
+Run it with `node main.mjs`. Expected print:
+```
+83
+Price: 159.00
+95
+```
+
+Then answer these on paper:
+1. In `main.mjs`, you write `import stockList from "./shop.mjs";`. Does this work? Why?
+2. You write `import { Average } from "./tools.mjs";`. What happens? Why?
+3. You write `export const cheapest` in `tools.mjs`, but you forget `export` on `sumAll`. What happens when `main.mjs` imports `sumAll`?
+4. You put `console.log("loaded")` in `tools.mjs`. What happens when `main.mjs` imports it?
+
+## Stage 7: Predict the output
+Answer on paper. Give a reason for each. Write exactly what `console.log` prints.
+
+```javascript
+// A
+const [x, y = 5, z = 7] = [1, null];
+console.log(x, y, z);
+```
+
+```javascript
+// B
+const { a, ...r } = { a: 1, b: 2 };
+console.log(r, a);
+```
+
+```javascript
+// C
+const o = { n: { v: 1 } };
+const c = { ...o };
+c.n.v = 99;
+console.log(o.n.v);
+```
+
+```javascript
+// D
+const h = (p, q, ...r) => r;
+console.log(h(1), h(1, 2, 3, 4));
+```
+
+```javascript
+// E
+const { price: cost } = { price: 5 };
+console.log(price);
+```
+
+## Stage 8: Checks
+Write these checks yourself. Each check prints `true` or `false`. Each check must be able to fail.
+
+1. **Regression for `restock`:** after the call, `items[1].stock` is still `0`. Save the value **before** the call. Also check that the copy keeps `sku`, `supplier` and `labels`.
+2. **`addItem`:** the new list is longer by one, the old list has the same length, and the two lists are not the same object.
+3. **`withoutPhone`:** the new supplier has no `phone`, and the original supplier still has `phone`.
+4. **Two routes:** `sumAll(...stocks)` equals the stock total from `reduce`.
+5. **Edge cases:** `average("Sales")` gives `"Sales: 0.00"` and `cheapest()` gives `null`.
+
+## Write in your own words
+1. Both spread and rest use `...`. How do you know which one you see in a line?
+2. Spread copies only one level. Give one example of a problem that this causes.
+3. What is the difference between a named export and a default export? How does the import line change?
+
+## Method
+1. Do Stage 7 and the Stage 6 questions on paper first.
+2. Build one stage at a time. Run it before the next stage.
+3. For each stage, write the card number in a comment before the code.
+4. Test the edge cases: a missing `discount`, an empty `sumAll()`, an empty `average("Sales")`.
+5. After a rename, search for the old name.
+

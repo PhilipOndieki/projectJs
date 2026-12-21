@@ -1,0 +1,133 @@
+Here is the Day 5 problem. It covers arrow functions, callbacks and array methods together. The scenario is a small agency that tracks client invoices. I checked every test value by running the code.
+
+Data
+
+Use "use strict"; on line 1. Then paste this array:
+
+javascript
+const invoices = [
+    { id: "INV-001", client: "Mama Lucy Bakery", amount: 45000, paid: 45000, daysOverdue: 0 },
+    { id: "INV-002", client: "Kamau Hardware", amount: 80000, paid: 30000, daysOverdue: 12 },
+    { id: "INV-003", client: "Zawadi Salon", amount: 25000, paid: 0, daysOverdue: 35 },
+    { id: "INV-004", client: "Tembo Logistics", amount: 120000, paid: 60000, daysOverdue: 0 },
+    { id: "INV-005", client: "Neema School", amount: 60000, paid: 60000, daysOverdue: 0 },
+    { id: "INV-006", client: "Pwani Cafe", amount: 35000, paid: 5000, daysOverdue: 70 },
+];
+Rules
+Write every function as an arrow function stored in a const.
+Use an implicit return where the body is one expression. Use braces and return where you need an if chain.
+Use no for or while loops in Parts 3 and 4. Part 2 may use a loop.
+Use named constants for the rates and the day limits.
+Use ===. Use const. Do not change the original array.
+Use one parameter name for one invoice: invoice.
+Part 1: arrow functions
+getBalance(invoice) returns amount minus paid.
+isPaid(invoice) returns true or false. Use the function above inside it.
+getLateFee(invoice) returns the late fee. Use the balance and these rules:
+Days overdue	Fee
+0	0
+1 to 30	2% of the balance
+31 to 60	5% of the balance
+above 60	10% of the balance
+getStatus(invoice) returns one of four texts. Check in this order:
+Paid if the balance is 0.
+Critical if more than 60 days overdue.
+Overdue if more than 0 days overdue.
+Pending for the rest.
+
+Tests:
+
+Call	Expected
+getBalance(invoices[1])	50000
+isPaid(invoices[0])	true
+isPaid(invoices[1])	false
+getLateFee(invoices[1])	1000
+getLateFee(invoices[2])	1250
+getLateFee(invoices[5])	3000
+getLateFee(invoices[3])	0
+getStatus(invoices[3])	Pending
+getStatus(invoices[5])	Critical
+
+Edge tests. Use an object that you make yourself: { amount: 10000, paid: 0, daysOverdue: X }.
+
+daysOverdue	Expected fee
+30	200
+31	500
+60	500
+61	1000
+
+Also test { amount: 10000, paid: 10000, daysOverdue: 40 }. The expected fee is 0.
+
+Part 2: write your own callback function
+
+Write countMatching(list, callback). It goes through the list and counts the items where callback(item) returns true. Return the count.
+
+Tests:
+
+Call	Expected
+countMatching(invoices, isPaid)	2
+countMatching(invoices, invoice => invoice.daysOverdue > 30)	2
+
+Predict, then run. What happens with countMatching(invoices, isPaid())? Say why. The lesson explains the difference between passing and calling.
+
+Part 3: array methods with arrow functions
+
+Write each result in a variable. Print it.
+
+forEach: print one line per invoice: INV-002 | Kamau Hardware | Overdue
+filter: overdueInvoices has the invoices with a balance above 0 and more than 0 days overdue.
+map: report is an array of new objects. Each object has id, client, balance, lateFee, amountDue and status. amountDue is the balance plus the late fee. Use your functions inside the callback.
+reduce: totalBilled, totalPaid, totalLateFees and totalDue. Take totalDue from the report array.
+reduce returning an object: largestDue is the whole invoice object with the largest amount due. Use the pattern from last time.
+find: the first invoice with the status Critical. Then try the id INV-999.
+One chain: an array of the client names of the overdue invoices. Use filter and map.
+Part 4: put it together
+
+Write summarise(invoiceList). It returns an object. It does not print. The object has:
+
+totalBilled, totalPaid, totalLateFees, totalDue
+collectionRate: total paid divided by total billed, as a percentage with 2 decimals
+overdueCount
+largestDueClient: the client name
+
+Then print each value in one labeled line. Use the function result, not a copy of the logic.
+
+Part 5: checks
+
+I give no expected values for Parts 3 and 4. Work them out by hand from the data first. Then compare.
+
+Check 1: totalDue equals totalBilled - totalPaid + totalLateFees. Print a label and true or false.
+Check 2: report.length equals invoices.length.
+Check 3: count the invoices by status with four filter calls. The four counts must add up to invoices.length.
+Check 4: print invoices.length. It must still be 6.
+Part 6: predict the output
+
+Answer before you run it. Give a reason for each.
+
+javascript
+const result = [1, 2, 3].forEach(n => n * 2);
+console.log(result);
+javascript
+const double = n => { n * 2 };
+const triple = n => n * 3;
+console.log(double(4), triple(4));
+javascript
+const isEligible = score => score >= 80;
+console.log(isEligible(90), isEligible(50));
+
+Bonus (optional): what does this print? Think about what { means after =>.
+
+javascript
+const makeItem = n => { value: n };
+console.log(makeItem(5));
+
+Then write one sentence for each:
+
+What is a callback?
+What is the difference between isPaid and isPaid() when you give it to another function?
+Why does a map callback need a return?
+Method
+Build Part 1 first. Run every test.
+Write the steps of each part as comments.
+Run your file after each change. After a rename, search for the old name.
+Run with "use strict"; on line 1.

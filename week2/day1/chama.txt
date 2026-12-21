@@ -1,0 +1,65 @@
+Here is the problem for today: scope and closures. The scenario is a chama, a savings group. I checked every test value by running a reference solution.
+
+Rules
+Put "use strict"; on line 1.
+Use no global variables for the chama data. All of it lives inside the closure.
+Use arrow functions or function declarations. Use const and ===.
+Each function returns its result. It does not print.
+A function uses only its parameters and its own variables.
+Use named constants for repeated values.
+
+Part 3: the chama
+
+Write createChama(groupName, groupTarget). It returns an object with five functions. The data stays private inside the closure.
+
+Function	Job
+contribute(member, amount)	If amount is 0 or less, return Invalid amount and change nothing. Otherwise save the record. Return Wanjiku contributed 2000. Total: 2000 (use the real name, amount and total).
+getTotal()	Returns the total saved.
+getMemberTotal(member)	Returns the total of one member. Return 0 for an unknown member.
+getProgress()	Returns the total as a percentage of the target, as a text with 2 decimals.
+hasReachedTarget()	Returns true if the total is at least the target.
+
+Private data you need:
+
+A variable totalSaved.
+An array of contribution records. Each record has a member and an amount.
+
+Use filter and reduce for getMemberTotal. Use no for loop.
+
+Make two chamas:
+
+javascript
+const umoja = createChama("Umoja Chama", 10000);
+const tumaini = createChama("Tumaini Chama", 5000);
+
+Calls, in this order:
+
+Call	Expected
+umoja.contribute("Wanjiku", 2000)	Wanjiku contributed 2000. Total: 2000
+umoja.contribute("Otieno", 3000)	Otieno contributed 3000. Total: 5000
+umoja.contribute("Wanjiku", 1500)	Wanjiku contributed 1500. Total: 6500
+umoja.contribute("Kamau", -500)	Invalid amount
+umoja.contribute("Kamau", 0)	Invalid amount
+tumaini.contribute("Achieng", 5000)	Achieng contributed 5000. Total: 5000
+
+Then check:
+
+Call	Expected
+umoja.getTotal()	6500
+tumaini.getTotal()	5000
+umoja.getMemberTotal("Wanjiku")	3500
+umoja.getMemberTotal("Nobody")	0
+umoja.getProgress()	"65.00"
+umoja.hasReachedTarget()	false
+tumaini.hasReachedTarget()	true
+umoja.totalSaved	undefined
+
+The last line proves the data is private. Say why it gives undefined and not an error.
+
+Part 4: checks
+
+Write each check with a label. Print true or false.
+
+Check 1: the sum of getMemberTotal for Wanjiku, Otieno and Kamau equals umoja.getTotal(). These are two routes: the array and the totalSaved variable.
+Check 2: after you add contributions to tumaini, umoja.getTotal() is still 6500. This proves the two closures are independent.
+Check 3: the two Invalid amount calls did not change umoja.getTotal().

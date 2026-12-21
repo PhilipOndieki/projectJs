@@ -1,0 +1,109 @@
+Practical scenario: property unit register
+
+You manage a small block of flats. Each unit is an object. All units are stored in one array.
+
+Use only: objects, arrays, push, pop, .length, loops, if and functions. Do not use map, filter, reduce or forEach. You have not covered them. Do not use arrow functions. They come tomorrow.
+
+Stage 1: build the data
+
+Create these five units as objects. Store them in an array named units.
+
+unitNumber	floor	rent	paid	tenant
+A1	1	18000	18000	name: Wanjiku, phone: 0700 000 001
+A2	1	22000	15000	name: Otieno, phone: 0700 000 002
+B1	2	25000	25000	name: Kamau, phone: 0700 000 003
+B2	2	24000	0	null (vacant)
+B3	2	20000	5000	name: Achieng, phone: 0700 000 004
+
+The tenant is a nested object: { name: "...", phone: "..." }. For a vacant unit, use null.
+
+Print these three values:
+
+The number of units.
+The tenant name of the first unit.
+The unit number of the last unit. Do not hardcode the index. Use .length.
+Stage 2: change the data
+Add a new unit with push: C1, floor 3, rent 26000, paid 0, tenant Mwangi, phone 0700 000 005.
+Otieno pays 2000 more. Update his unit with +=.
+Print the new array length and the new paid value of A2.
+
+Tests:
+
+Check	Expected
+units.length	6
+units[1].paid	17000
+units[5].unitNumber	"C1"
+units[3].tenant	null
+Stage 3: write four functions
+
+Each function takes a unit object as its argument.
+
+getBalance(unit) returns rent minus paid.
+isOccupied(unit) returns true or false.
+getTenantName(unit) returns the tenant name, or the text Vacant.
+formatUnitLine(unit) returns one text line. Use the three functions above inside it.
+
+Trap: units[3].tenant.name stops your program with an error, because tenant is null. Your function must check first.
+
+Tests:
+
+Call	Expected
+getBalance(units[1])	5000
+getBalance(units[0])	0
+isOccupied(units[3])	false
+isOccupied(units[0])	true
+getTenantName(units[0])	"Wanjiku"
+getTenantName(units[3])	"Vacant"
+Stage 4: print the register
+
+Use a for loop over units. Print one line per unit in this format:
+
+A2 | Floor 1 | Otieno | Rent: 22000 | Paid: 17000 | Balance: 5000
+B2 | Floor 2 | Vacant | Rent: 24000 | Paid: 0 | Balance: -
+
+A vacant unit shows - for the balance.
+
+Stage 5: print the summary
+
+Rule: A vacant unit does not count in rent, paid or arrears. Only occupied units count.
+
+After the loop, print:
+
+Number of occupied units
+Number of vacant units
+Expected rent from occupied units
+Total paid
+Total arrears
+Collection rate as a percentage with 2 decimals (total paid divided by expected rent)
+The unit with the highest arrears: unit number, tenant name and amount
+An array named arrearsList with the unit numbers that have a balance above 0. Build it with push. Print the array and its length.
+
+I give no expected values for the summary. Work them out by hand from the table first. Then compare them with your output.
+
+Self-check: Expected rent minus total paid must equal total arrears.
+
+Stage 6: predict the output
+
+Answer these before you run them. Say why.
+
+js
+const unit = { number: "A1", rent: 18000, tenant: { name: "Wanjiku" } };
+const copy = unit;
+copy.rent = 20000;
+console.log(unit.rent);
+js
+const nums = [10, 20, 30];
+console.log(nums[3]);
+console.log(nums.length);
+console.log(nums[nums.length - 1]);
+
+Last question: unit above is declared with const. Can you change unit.rent? Can you write unit = {}? Say why.
+
+Rules
+Use const for values that never change.
+Use ===, not ==.
+Use named constants for repeated values.
+Parameter names must not match a constant or a global variable.
+Each function has one job and uses return.
+Print the summary once, after the loop.
+Match the output format exactly.

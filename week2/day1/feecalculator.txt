@@ -1,0 +1,17 @@
+Part 2: a function that makes a function
+
+Write createFeeCalculator(rate). It returns a function. The returned function takes an amount and returns amount * rate.
+
+javascript
+const vat = createFeeCalculator(0.16);
+const commission = createFeeCalculator(0.05);
+
+Tests:
+
+Call	Expected
+vat(1000)	160
+commission(1000)	50
+commission(2500)	125
+[1000, 2500].map(vat)	[ 160, 400 ]
+
+Say which variable the returned function remembers. When did createFeeCalculator finish? Does vat still work after that?

@@ -1,0 +1,139 @@
+I will check every expected value with a reference solution first.
+
+Here is the problem for Week 2, Day 3: advanced array methods. The scenario is a matatu SACCO that tracks its vehicles. It uses all seven methods, and chaining. I checked every test value by running a reference solution.
+
+## Rules
+- Put `"use strict";` on line 1.
+- Use arrow functions. Use `const` and `===`.
+- Use **no `for` or `while` loops**.
+- Do not change the original array.
+- Use the method that **fits the job**. Do not use `reduce` when `filter` or `find` is enough. Do not use `forEach` to build a new array.
+- A callback parameter must not share a name with an outer variable.
+- Store each answer in the variable with the given name.
+- Print each answer with a label.
+- Write the paper parts **before** you run the code.
+
+## Data
+```javascript
+const vehicles = [
+    { id: 1, plate: "KDA 101A", route: "Thika", driver: "Wanjiru", trips: 8, collected: 24000, needsService: false },
+    { id: 2, plate: "KDB 202B", route: "Kikuyu", driver: "Otieno", trips: 6, collected: 15000, needsService: true },
+    { id: 3, plate: "KDC 303C", route: "Thika", driver: "Kamau", trips: 9, collected: 30600, needsService: false },
+    { id: 4, plate: "KDD 404D", route: "Ngong", driver: "Achieng", trips: 0, collected: 0, needsService: true },
+    { id: 5, plate: "KDE 505E", route: "Kikuyu", driver: "Mwangi", trips: 7, collected: 19600, needsService: false },
+    { id: 6, plate: "KDF 606F", route: "Ngong", driver: "Njeri", trips: 5, collected: 11000, needsService: false },
+];
+```
+
+## Part 1: `map`
+1. `plates`: an array with all the plates.
+2. `summaries`: an array of **new objects**. Each has `plate` and `avgPerTrip`. The average is `collected / trips`. For a vehicle with 0 trips, the average is `0`.
+
+**Expected `avgPerTrip` values, in order:** `3000`, `2500`, `3400`, `0`, `2800`, `2200`.
+
+## Part 2: `filter`
+1. `activeVehicles`: the vehicles with more than 0 trips.
+2. `serviceList`: the vehicles that need service.
+3. One chain: the Kikuyu vehicles with 7 trips or more.
+
+| Result | Expected |
+|---|---|
+| `activeVehicles.length` | 5 |
+| ids in `serviceList` | `2`, `4` |
+| ids in the chain | `5` |
+
+## Part 3: `reduce`
+1. `totalCollected` and `totalTrips`.
+2. `collectedByRoute`: an **object** that holds the total collected for each route. The accumulator starts as `{}`. Use the route name as the key. Use `(result[key] || 0)` as in the lesson.
+3. `topVehicle`: the **whole vehicle object** with the largest `collected`. `reduce` must return the object.
+
+| Result | Expected |
+|---|---|
+| `totalCollected` | 100200 |
+| `totalTrips` | 35 |
+| `collectedByRoute` | `{ Thika: 54600, Kikuyu: 34600, Ngong: 11000 }` |
+| `topVehicle.id` | 3 |
+
+## Part 4: `find` and `findIndex`
+1. `find`: the vehicle with the plate `KDC 303C`. Expected id: `3`.
+2. `find` with the plate `KZZ 999Z`. The result is `undefined`. Use an `if` and `else` to print `Vehicle not found`.
+3. `findIndex`: the position of the driver `Achieng`. Expected: `3`.
+4. `findIndex` for the driver `Nobody`. Expected: `-1`.
+
+## Part 5: `some` and `every`
+
+| Question | Method | Expected |
+|---|---|---|
+| Does any vehicle need service? | `some` | `true` |
+| Does every vehicle have trips above 0? | `every` | `false` |
+| Is every `collected` value 0 or more? | `every` | `true` |
+| Did any vehicle collect more than 40000? | `some` | `false` |
+
+## Part 6: one chain with three methods
+The SACCO takes a levy of 10% of `collected` from each vehicle that **does not need service** and has **trips above 0**. Write one chain that uses `filter`, `map` and `reduce`. It gives the total levy.
+
+Use `collected / 10` for the levy of one vehicle. Work out the answer on paper first. It is a whole number.
+
+## Part 7: checks
+I give no expected values. Work them out by hand from the data first. Then compare. Label each check. Print `true` or `false`.
+
+- **Check 1:** the three route totals added together equal `totalCollected`. Read the three values from `collectedByRoute`.
+- **Check 2:** the number of vehicles with trips above 0, plus the number with 0 trips, equals `vehicles.length`.
+- **Check 3:** the original data did not change. `vehicles.length` is still 6 and `vehicles[0].collected` is still `24000`. Then change `summaries[0].plate` to a different text. Check that `vehicles[0].plate` is still `"KDA 101A"`. This shows that `map` built **new** objects.
+- **Check 4:** `every` and `some` agree. `vehicles.every(v => v.trips > 0)` must equal `!vehicles.some(v => v.trips === 0)`.
+
+## Part 8: predict the output
+Answer on paper before you run it. Give a reason for each.
+
+```javascript
+// A
+console.log([1, 2, 3].some(n => n > 5));
+console.log([].some(n => true));
+console.log([].every(n => false));
+```
+
+```javascript
+// B
+console.log([5, 10].findIndex(n => n > 100));
+console.log([5, 10].find(n => n > 100));
+```
+
+```javascript
+// C
+console.log([7].reduce((total, n) => total + n));
+console.log([].reduce((total, n) => total + n));
+```
+
+```javascript
+// D
+const arr = [{ a: 1 }];
+const copy = arr.map(o => o);
+copy[0].a = 99;
+console.log(arr[0].a);
+```
+
+```javascript
+// E
+const names = ["Ann", "Ben"];
+const index = names.findIndex(n => n === "Ann");
+
+if (index) {
+    console.log("found");
+} else {
+    console.log("not found");
+}
+```
+
+For E, say what is wrong with the code. How would you fix it?
+
+## Write in your own words
+1. What is the difference between `find` and `filter`?
+2. What is the difference between `some` and `every`? Give one example of when you would use each.
+3. Why is `reduce` not always the best choice?
+
+## Method
+1. Do Part 8 first, on paper.
+2. Build one part at a time. Run it before the next part.
+3. For each part, write down the method before you write the code. Say why that method fits.
+4. After a rename, search for the old name.
+

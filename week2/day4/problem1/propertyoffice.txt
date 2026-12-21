@@ -1,0 +1,193 @@
+# Week 2, Day 4: Rent Payments Desk
+**Topics:** destructuring, spread, rest, modules.
+
+You work at a property office. The office keeps a list of rent payments. You must read the data, change it **without damaging the original**, and split the code into modules.
+
+I ran a reference solution to check every expected value below.
+
+## Data
+Copy this to the top of your file. Use `"use strict";` on line 1.
+
+```javascript
+"use strict";
+
+const payments = [
+    { id: 1, tenant: { name: "Wanjiru", unit: "A1", phone: "0711000001" }, amount: 15000, method: "M-Pesa", tags: ["rent", "on-time"] },
+    { id: 2, tenant: { name: "Otieno", unit: "B2", phone: "0711000002" }, amount: 12000, method: "Cash", tags: ["rent"] },
+    { id: 3, tenant: { name: "Kamau", unit: "A3", phone: "0711000003" }, amount: 15000, tags: ["rent", "late"] },
+    { id: 4, tenant: { name: "Achieng", unit: "C1", phone: "0711000004" }, amount: 5000, method: "M-Pesa", tags: ["deposit"] },
+    { id: 5, tenant: { name: "Mwangi", unit: "B1", phone: "0711000005" }, amount: 12000, method: "Bank", tags: ["rent", "late"] },
+    { id: 6, tenant: { name: "Njeri", unit: "A2", phone: "0711000006" }, amount: 8000, tags: ["water"] },
+];
+```
+
+Payments 3 and 6 have **no** `method` key. Remember this.
+
+## Rules for the whole problem
+- Use destructuring, spread or rest where the task says so. Do not use `payment.tenant.name` style when the task says destructure.
+- Never change `payments`. All your functions return **new** values.
+- Use `const`. Use `===`. Name every value clearly.
+
+---
+
+## Stage 1: Object destructuring
+Write one line for each. Then print the values.
+
+1. Take `id` and `amount` from `payments[0]`.
+2. Take `name` and `unit` from `payments[1]`. They are inside `tenant`. Use **one** destructuring line.
+3. Take `method` from `payments[2]`. Rename it to `paymentMethod`. Give it the default `"Unknown"`.
+
+| Print | Expected |
+|---|---|
+| Task 1 | `1 15000` |
+| Task 2 | `Otieno B2` |
+| Task 3 | `Unknown` |
+
+## Stage 2: Array destructuring
+1. Take the first two payments from `payments` into `first` and `second`. Print their ids.
+2. Take only the **third** payment. Skip the first two. Print the tenant name.
+3. Take the tags of `payments[0]`. Put the first tag in `firstTag`. Put all other tags in `otherTags`.
+4. Swap two variables **without a third variable**:
+```javascript
+let a = "Cash";
+let b = "M-Pesa";
+// swap here, then print a and b
+```
+
+| Print | Expected |
+|---|---|
+| Task 1 | `1 2` |
+| Task 2 | `Kamau` |
+| Task 3 | `rent [ 'on-time' ]` |
+| Task 4 | `M-Pesa Cash` |
+
+## Stage 3: Destructuring in parameters
+Write `describePayment`. Destructure **in the parameter list**. Do not use a name for the whole payment.
+
+It returns: `#3 Kamau (A3) paid 15000 by Unknown`
+
+If `method` is missing, the text uses `Unknown`. Use a default in the parameter.
+
+| Call | Expected |
+|---|---|
+| `describePayment(payments[2])` | `#3 Kamau (A3) paid 15000 by Unknown` |
+| `describePayment(payments[0])` | `#1 Wanjiru (A1) paid 15000 by M-Pesa` |
+
+Write the template literal with backticks.
+
+## Stage 4: Spread
+Write these functions. Each one returns a **new** value.
+
+1. `addPayment(list, payment)` returns a new array with the payment at the end.
+2. `withMethod(payment, method)` returns a copy of the payment with a new `method`.
+3. `markLate(payment)` returns a copy of the payment. The copy has the tag `"late"` added at the end of `tags`.
+4. Join the tags of `payments[0]` and `payments[1]` into one array with spread.
+5. Find the largest amount. Use `Math.max` with spread.
+
+| Test | Expected |
+|---|---|
+| New list length, old list length, `newList === payments` | `7 6 false` |
+| `withMethod(payments[2], "Cash").method`, then `payments[2].method` | `Cash undefined` |
+| `markLate(payments[0]).tags`, then `payments[0].tags` | `[ 'rent', 'on-time', 'late' ]` then `[ 'rent', 'on-time' ]` |
+| Task 4 | `[ 'rent', 'on-time', 'rent' ]` |
+| Task 5 | `15000` |
+
+For test 1, use this payment: `{ id: 7, tenant: { name: "Ruto", unit: "C2", phone: "0711000007" }, amount: 9000, tags: [] }`.
+
+## Stage 5: Rest
+1. Write `sumAll(...numbers)`. It adds any count of numbers.
+2. Write `average(label, ...numbers)`. It returns text like `Rent: 11166.67`. With no numbers, it returns `Empty: 0.00` (for label `"Empty"`).
+3. Write `toPublic(payment)`. It returns a copy of the payment **without** `tenant.phone`. Use rest inside destructuring. Do not use `delete`.
+
+Make the amounts array first: `const amounts = payments.map(p => p.amount);`
+
+| Call | Expected |
+|---|---|
+| `sumAll(...amounts)` | `67000` |
+| `sumAll()` | `0` |
+| `sumAll(5)` | `5` |
+| `average("Rent", ...amounts)` | `Rent: 11166.67` |
+| `average("Empty")` | `Empty: 0.00` |
+| `toPublic(payments[0]).tenant` | `{ name: 'Wanjiru', unit: 'A1' }` |
+| `"phone" in payments[0].tenant` | `true` |
+
+## Stage 6: Modules
+You do not need to run this stage. Write the answers in a text file or in comments. If you want to run it, name the files `.mjs`.
+
+The code is split into three files:
+- `data.js` holds `payments`.
+- `helpers.js` holds `sumAll`, `average` and `describePayment`.
+- `report.js` prints the report.
+
+Answer:
+1. Write the `export` line in `data.js`. Use a **default** export for `payments`.
+2. Write the `export` line in `helpers.js`. Use **named** exports for the three functions.
+3. Write the two `import` lines in `report.js`.
+4. In `report.js`, a student writes `import sumAll from "./helpers.js";`. `sumAll` is a named export. What happens? Why?
+5. A student writes `import { sumall } from "./helpers.js";`. What happens? Why?
+6. Give one reason to split code into modules.
+
+## Stage 7: Predict the output
+Answer on paper. Give a reason for each.
+
+```javascript
+// A
+const [a, , b = 10, c = 20] = [1, 2, undefined, null];
+console.log(a, b, c);
+```
+
+```javascript
+// B
+const { x, ...others } = { x: 1, y: 2, z: 3 };
+console.log(others);
+```
+
+```javascript
+// C
+const original = { name: "Ann", tags: ["a"] };
+const copy = { ...original };
+copy.tags.push("b");
+console.log(original.tags);
+```
+
+```javascript
+// D
+function f(a, ...rest) {
+    return rest.length;
+}
+console.log(f(1), f(1, 2, 3));
+```
+
+```javascript
+// E
+const user = { name: "Ann" };
+const { name: label } = user;
+console.log(name);
+```
+For E, say what the code prints and why.
+
+## Stage 8: Checks
+Write these checks yourself. Each check prints `true` or `false`.
+
+1. **Regression for `markLate`:** after the call, `payments[0].tags` is still `["rent", "on-time"]`. Save the value **before** the call.
+2. **`addPayment`:** the new list has length 7, the old list has length 6, and the two lists are not the same object.
+3. **`toPublic`:** the new tenant has no `phone`, and the original tenant still has `phone`.
+4. **Two routes:** `sumAll(...amounts)` equals the total from a `reduce` on `payments`.
+
+## Write in your own words
+1. What is the difference between spread and rest? Both use `...`.
+2. Why does `{ ...original }` not protect `original.tags` in prediction C?
+3. What is the difference between a named export and a default export?
+
+## Method
+1. Do Stage 7 and Stage 6 on paper first.
+2. Build one stage at a time. Run it before the next stage.
+3. After a rename, search for the old name.
+4. Test the edge cases: a missing `method`, an empty `sumAll()`.
+
+## Send me
+1. Stage 6 answers and Stage 7 answers with reasons, written **before** you run the code.
+2. Your three sentences.
+3. Your code.
+
+I will review it as before.

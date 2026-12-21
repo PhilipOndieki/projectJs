@@ -1,0 +1,146 @@
+I will check every expected value with a reference solution first.
+
+Here is a new problem for the same topic. It is built as a **ladder**. Each stage adds one idea. The scenario is a small shop inventory. I checked every test value by running a reference solution.
+
+## Rules
+- Put `"use strict";` on line 1.
+- Use arrow functions.
+- A higher-order function uses only its parameters. It must not read `products` directly.
+- Give a callback **without** `()`. The receiving function calls it.
+- Use no `for` or `while` loops.
+- Do not change the original array.
+- A callback parameter must not share a name with an outer parameter.
+- Test every function with an **empty list** too.
+- Do the paper parts **before** you run the code.
+
+## Data
+```javascript
+const products = [
+    { name: "Notebook", price: 150, stock: 40, category: "stationery" },
+    { name: "Pen", price: 30, stock: 200, category: "stationery" },
+    { name: "Backpack", price: 1800, stock: 12, category: "bags" },
+    { name: "Lunch box", price: 650, stock: 0, category: "kitchen" },
+    { name: "Water bottle", price: 450, stock: 25, category: "kitchen" },
+    { name: "Calculator", price: 1200, stock: 0, category: "stationery" },
+];
+```
+
+## Stage 1: a normal function
+Write `isCheap(product)`. It returns `true` if the price is 500 or less.
+
+| Call | Expected |
+|---|---|
+| `isCheap(products[0])` | `true` |
+| `isCheap(products[2])` | `false` |
+
+## Stage 2: store the function in a variable
+```javascript
+const check = isCheap;
+```
+Print `check(products[1])`, `typeof check` and `typeof check(products[1])`.
+
+**Expected:** `true`, `function`, `boolean`.
+
+Explain why `check` has no `()` in the first line.
+
+## Stage 3: pass a function into another function
+Write `applyToAll(list, callback)`. It returns a new array. Each item is the result of `callback(item)`.
+
+| Call | Expected |
+|---|---|
+| `applyToAll(products, product => product.name)` | `[ 'Notebook', 'Pen', 'Backpack', 'Lunch box', 'Water bottle', 'Calculator' ]` |
+| `applyToAll(products, isCheap)` | `[ true, true, false, false, true, false ]` |
+| `applyToAll([], isCheap)` | `[]` |
+
+## Stage 4: return a function
+1. Write `createPriceFilter(max)`. It returns a function that checks `product.price <= max`.
+2. Write `createCategoryFilter(category)`. It returns a function that checks the category.
+
+Use them with `filter`. Add `.map(product => product.name)` only to print.
+
+| Call | Expected names |
+|---|---|
+| `products.filter(createPriceFilter(500))` | `Notebook`, `Pen`, `Water bottle` |
+| `products.filter(createCategoryFilter("kitchen"))` | `Lunch box`, `Water bottle` |
+| stationery **and** price 200 or less (two `filter` calls) | `Notebook`, `Pen` |
+| `products.filter(createPriceFilter(0))` | none (empty array) |
+
+## Stage 5: a function that returns a function that builds new objects
+Write `createDiscounter(rate)`. It returns a function. That function takes one product. It returns a **new** object with only `name` and the discounted `price`. Do not change the original product.
+
+Use `price - price * rate` for the new price.
+
+Call `products.map(createDiscounter(0.1))`. The prices must be `135`, `27`, `1620`, `585`, `405` and `1080`.
+
+Check that `products[0].price` is still `150`.
+
+**Hint:** an arrow function that returns an object needs `( )` around the braces.
+
+## Stage 6: a function with two callbacks
+Write `sumWhere(list, testFn, getValue)`. It keeps the items that pass `testFn`. Then it adds up `getValue(item)` for them. Use `filter` and `reduce`.
+
+| Call | Expected |
+|---|---|
+| `sumWhere(products, createCategoryFilter("stationery"), product => product.stock)` | 240 |
+| `sumWhere(products, createPriceFilter(500), product => product.price * product.stock)` | 23250 |
+| `sumWhere(products, product => product.stock === 0, product => product.price)` | 1850 |
+| `sumWhere([], createPriceFilter(500), product => product.price)` | 0 |
+
+## Stage 7: what do I hold?
+On paper, write one of these for each line: **function** or **value**. For a value, also write the type. Do not run it first. Then check each with `typeof`.
+
+| Line | Your answer |
+|---|---|
+| `isCheap` | ? |
+| `isCheap(products[0])` | ? |
+| `createPriceFilter` | ? |
+| `createPriceFilter(500)` | ? |
+| `createPriceFilter(500)(products[0])` | ? |
+| `products.filter` | ? |
+| `products.filter(isCheap)` | ? |
+
+Then predict what happens with this line, and why:
+```javascript
+products.filter(isCheap());
+```
+
+## Stage 8: predict the output
+Answer on paper before you run it. Give a reason for each.
+
+```javascript
+// A
+const makeCounter = () => {
+    let count = 0;
+    return () => ++count;
+};
+const c1 = makeCounter();
+const c2 = makeCounter();
+console.log(c1(), c1(), c2());
+```
+
+```javascript
+// B
+const run = (fn) => fn();
+console.log(run(() => "A"));
+console.log(run("B"));
+```
+
+## Stage 9: checks
+Write each check with a label. Print `true` or `false`. Work out the values by hand first.
+
+- **Check 1:** the stock total of the three categories, added together, equals the stock total of **all** products. Use `sumWhere` for each category. For the total of all products, use a test function that always returns `true`.
+- **Check 2:** `products[0].price` is still `150` after `createDiscounter`, and `products.length` is still `6`.
+- **Check 3:** make `createPriceFilter(100)` and `createPriceFilter(500)` **first**. Then test both on `products[0]` (price 150). One must give `false` and the other `true`. This shows that the two closures do not affect each other.
+- **Check 4:** `applyToAll([], ...)` gives `[]`, and `sumWhere([], ...)` gives `0`.
+
+## Write in your own words
+1. In `createPriceFilter(500)`, what does the returned function remember?
+2. What is the difference between `isCheap` and `isCheap()` in a `filter` call?
+3. Why does `applyToAll` need a `return`?
+
+## Method
+1. Do one stage at a time. Run it before the next.
+2. Do Stages 7 and 8 on paper first.
+3. When you are not sure what you hold, print `typeof`.
+4. After a rename, search for the old name.
+
