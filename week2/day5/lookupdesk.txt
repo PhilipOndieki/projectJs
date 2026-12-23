@@ -1,0 +1,309 @@
+# Day 5 Ladder: The Rent Lookup Desk
+**Topics:** synchronous and asynchronous code, the event loop, callbacks, Promises, chaining, async and await, try and catch, fetch.
+
+You build a lookup desk for a property office. The data arrives **later**, like data from a server. You must wait for it, handle failures and print clean results.
+
+I ran a reference solution for every stage that uses the provided code. The one exception is the real `fetch` in Stage 7. My workspace has no internet access, so I did not run that stage.
+
+## Pattern cards
+Keep this list open.
+
+| Card | Pattern | Example |
+|---|---|---|
+| 1 | Callback that runs later | `setTimeout(() => { ... }, 50);` |
+| 2 | Make a Promise | `new Promise((resolve, reject) => { ... })` |
+| 3 | Use a Promise | `p.then(value => ...).catch(error => ...).finally(() => ...)` |
+| 4 | Chain: **return** the next value | `.then(n => { return n + 1; })` |
+| 5 | async function | `const f = async () => { ... };` |
+| 6 | Wait for a Promise | `const value = await somePromise;` |
+| 7 | Catch an error with await | `try { await ... } catch (error) { ... }` |
+| 8 | Check an HTTP response | `if (!response.ok) { throw new Error(...); }` |
+
+Five rules to remember:
+- `await` works only **inside** an `async` function.
+- An `async` function **always** returns a Promise.
+- A `.then()` must **return** a value for the next `.then()`.
+- `.catch()` handles a rejection or an error that was thrown earlier in the chain.
+- `fetch` does **not** reject on `404` or `500`. Check `response.ok`.
+
+## Setup: provided code
+Copy this into `lookup.js`. It is the "server". **Do not change it.** You write your code **below** it.
+
+```javascript
+"use strict";
+
+const tenants = [
+    { id: 1, name: "Wanjiru", unitId: "A1" },
+    { id: 2, name: "Otieno", unitId: "B2" },
+    { id: 3, name: "Kamau", unitId: "Z9" },
+];
+
+const units = [
+    { id: "A1", rent: 15000, paid: 15000 },
+    { id: "B2", rent: 12000, paid: 7000 },
+];
+
+// Promise version
+const getTenant = (id) => new Promise((resolve, reject) => {
+    setTimeout(() => {
+        const tenant = tenants.find(t => t.id === id);
+        tenant ? resolve(tenant) : reject(new Error(`Tenant ${id} not found`));
+    }, 50);
+});
+
+const getUnit = (unitId) => new Promise((resolve, reject) => {
+    setTimeout(() => {
+        const unit = units.find(u => u.id === unitId);
+        unit ? resolve(unit) : reject(new Error(`Unit ${unitId} not found`));
+    }, 50);
+});
+
+// Callback version. The callback gets (error, result).
+const getTenantCb = (id, callback) => {
+    setTimeout(() => {
+        const tenant = tenants.find(t => t.id === id);
+        tenant ? callback(null, tenant) : callback(new Error(`Tenant ${id} not found`));
+    }, 50);
+};
+
+const getUnitCb = (unitId, callback) => {
+    setTimeout(() => {
+        const unit = units.find(u => u.id === unitId);
+        unit ? callback(null, unit) : callback(new Error(`Unit ${unitId} not found`));
+    }, 50);
+};
+
+// A fake fetch. It never rejects. A bad address gives ok: false.
+const fakeFetch = (url) => new Promise((resolve) => {
+    setTimeout(() => {
+        if (url === "/api/tenants") {
+            resolve({ ok: true, status: 200, json: () => Promise.resolve(tenants) });
+        } else {
+            resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
+        }
+    }, 50);
+});
+```
+
+Tenant 3 (Kamau) has a unit `Z9` that does not exist. This is on purpose. It gives you a failure at the **second** step.
+
+## Rules
+- Do not change the provided code.
+- Use `const` and `===`. End each line with `;`.
+- Write the card number in a comment before each stage.
+- Print exactly the text in the "Expected" column.
+- A function that waits must be `async`, or return a Promise.
+
+---
+
+## Stage 1: Predict the order (sync vs async)
+Answer on paper first. Then run the code.
+
+```javascript
+console.log("First");
+
+setTimeout(() => {
+    console.log("Second");
+}, 0);
+
+console.log("Third");
+```
+
+1. What is the output?
+2. The delay is `0`. Why is `Second` still last?
+3. Which part of the runtime holds the callback while the main code runs?
+
+Answer in this form:
+```
+Output: ...
+Reason 2: ...
+Reason 3: ...
+```
+
+## Stage 2: Callbacks (card 1)
+Write `showBalanceCb(id)`. Use the **callback** functions `getTenantCb` and `getUnitCb`.
+
+It does this:
+1. Get the tenant.
+2. Then get the tenant's unit.
+3. Print `Wanjiru owes 0`. The balance is `rent - paid`.
+4. If any step gives an error, print `Error: ` and the error message. Then stop.
+
+Call it **one id at a time**.
+
+| Call | Expected print |
+|---|---|
+| `showBalanceCb(1)` | `Wanjiru owes 0` |
+| `showBalanceCb(2)` | `Otieno owes 5000` |
+| `showBalanceCb(3)` | `Error: Unit Z9 not found` |
+| `showBalanceCb(9)` | `Error: Tenant 9 not found` |
+
+Look at the shape of your code. The second call is **inside** the first callback. This is the start of "callback hell". Stage 5 fixes it.
+
+Bonus question: if you call all four at the same time, in which order do the lines print? Why? Write a prediction first, then run it.
+
+## Stage 3: Make and use a Promise (cards 2 and 3)
+1. Write `checkAmount(amount)`. It returns a **new Promise**.
+   - If `amount > 0`, it resolves with the text `Amount accepted: 5000` (with the real amount).
+   - Otherwise, it rejects with `new Error("Invalid amount")`.
+2. Call it with `5000` and with `-1`. Use `.then`, `.catch` and `.finally`.
+   - `.then` prints the result.
+   - `.catch` prints `Error: ` and the message.
+   - `.finally` prints `Done`.
+
+| Call | Expected print |
+|---|---|
+| `checkAmount(5000)` | `Amount accepted: 5000` then `Done` |
+| `checkAmount(-1)` | `Error: Invalid amount` then `Done` |
+
+Notice: `Done` prints in **both** cases.
+
+## Stage 4: Chain (card 4)
+Write `chain(start)`. It starts with `Promise.resolve(start)` and has these steps:
+1. `.then`: add 10% fee. Use `n + n / 10`.
+2. `.then`: subtract `200`.
+3. `.then`: if the value is more than `12000`, **throw** `new Error("Over limit")`. Otherwise **return** the value.
+
+Call it and print the result. Add a `.catch` that prints `Error: ` and the message.
+
+| Call | Expected print |
+|---|---|
+| `chain(10000)` | `Total: KES 10800` |
+| `chain(15000)` | `Error: Over limit` |
+
+Check each `.then`. It must **return** a value. If you forget `return`, the next step gets `undefined`.
+
+## Stage 5: async and await (cards 5, 6 and 7)
+1. Write `getBalance(id)`. It is `async`. It uses `await` for `getTenant` and then `getUnit`. It returns `rent - paid`.
+   - Do **not** use `.then`.
+2. Write `showBalance(id)`. It is `async`. It uses `try`, `catch` and `finally`.
+   - `try`: wait for `getBalance(id)`. Print `Tenant 1 owes 0` (with the real id and balance).
+   - `catch`: print `Error: ` and the message.
+   - `finally`: print `Lookup finished`.
+
+| Call | Expected |
+|---|---|
+| `await getBalance(1)` | `0` |
+| `await getBalance(2)` | `5000` |
+| `showBalance(1)` | `Tenant 1 owes 0` then `Lookup finished` |
+| `showBalance(2)` | `Tenant 2 owes 5000` then `Lookup finished` |
+| `showBalance(3)` | `Error: Unit Z9 not found` then `Lookup finished` |
+| `showBalance(9)` | `Error: Tenant 9 not found` then `Lookup finished` |
+
+To run your calls in order, put them in one `async function main()` and call `main()` at the end. Use `await` before each call. If you call them without `await`, the lines mix.
+
+Compare Stage 2 with this stage. The same job is now flat.
+
+## Stage 6: Check the response (card 8)
+Use `fakeFetch`. Write `loadTenantNames(url)`. It is `async`.
+
+1. Wait for `fakeFetch(url)`.
+2. If `response.ok` is false, **throw** `new Error("Request failed with status 404")`. Use the real status in the text.
+3. Wait for `response.json()`.
+4. Return an array of tenant names. Use `map`.
+
+| Call | Expected |
+|---|---|
+| `await loadTenantNames("/api/tenants")` | `[ 'Wanjiru', 'Otieno', 'Kamau' ]` |
+| `await loadTenantNames("/api/nope")` | throws `Request failed with status 404` |
+
+Print the error with `try` and `catch`: `Error: Request failed with status 404`.
+
+Question: `fakeFetch` **resolves** with `ok: false`. It does not reject. What would happen if you skipped step 2?
+
+## Stage 7: Real fetch (optional)
+This stage uses the internet. I could not run it, so the values below come from the public API. Check that your output matches. If it does not, tell me.
+
+Use this address: `https://jsonplaceholder.typicode.com/users`.
+
+1. Write `getUserNames()`. It uses `fetch`, checks `response.ok`, and returns the names with `map`.
+2. Print the number of names. Expected: `10`.
+3. Print the first name. Expected: `Leanne Graham`.
+4. Write `getEmail(id)` for the address `.../users/1`. Expected for id `1`: `Sincere@april.biz`.
+5. Call `getEmail(9999)`. This address gives a `404`. Expected print: `Error: Failed to retrieve user`.
+
+## Stage 8: Predict the output
+Answer on paper. Give a reason for each. Write exactly what `console.log` prints.
+
+```javascript
+// A
+console.log("1");
+setTimeout(() => console.log("2"), 0);
+Promise.resolve().then(() => console.log("3"));
+(async () => {
+    console.log("4");
+    await null;
+    console.log("5");
+})();
+console.log("6");
+```
+Hint: the lesson says Promise handlers run before timers. Code in an async function runs normally until the first `await`.
+
+```javascript
+// B
+Promise.resolve(5)
+    .then(n => { n * 2; })
+    .then(result => console.log(result));
+```
+
+```javascript
+// C
+async function f() {
+    return 7;
+}
+console.log(f());
+```
+
+```javascript
+// D
+Promise.reject(new Error("x"))
+    .then(() => console.log("a"))
+    .catch(e => console.log("b", e.message))
+    .then(() => console.log("c"));
+```
+
+```javascript
+// E
+async function h() {
+    try {
+        const v = await Promise.reject("bad");
+        console.log("A");
+    } catch (e) {
+        console.log("caught", e);
+    } finally {
+        console.log("fin");
+    }
+    console.log("end");
+}
+h();
+```
+
+## Stage 9: Checks
+Write these checks yourself. Put them in `async function main()`. Use `await` for each. Each check prints `true` or `false`. Each check must be able to fail.
+
+1. **Values:** `getBalance(1)` is `0` and `getBalance(2)` is `5000`.
+2. **First-step failure:** `getBalance(9)` rejects with the message `Tenant 9 not found`.
+3. **Second-step failure:** `getBalance(3)` rejects with the message `Unit Z9 not found`.
+4. **Response check:** `loadTenantNames("/x")` rejects with `Request failed with status 404`. `loadTenantNames("/api/tenants")` gives 3 names.
+5. **Two routes:** `getBalance(1) + getBalance(2)` is `5000`. Get the total in a different way, by adding `rent - paid` for the units `A1` and `B2` from the `units` array.
+
+Hint for checks 2, 3 and 4: save the message in a variable. Set it to `null` before the call. If the function does **not** throw, the variable stays `null` and the check prints `false`. A check that cannot fail is useless.
+
+## Write in your own words
+1. What is the difference between synchronous and asynchronous code? Give one example of each.
+2. What does `await` pause? What does it **not** pause?
+3. A `fetch` call returns a `404` response. Why does the `catch` block not run, unless you throw an error yourself?
+
+## Method
+1. Do Stage 1 and Stage 8 on paper first.
+2. Build one stage at a time. Run it before the next stage.
+3. Write down the **order** of events before you run: which line prints first, and why.
+4. Test the failures: a missing tenant, a missing unit, a bad address.
+5. After a rename, search for the old name.
+
+## Send me
+1. Stage 1 and Stage 8 answers with reasons, written **before** you run the code.
+2. Your three sentences.
+3. Your code.
+
+I will review it as before.
